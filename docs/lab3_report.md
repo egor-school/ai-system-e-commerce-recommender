@@ -87,8 +87,8 @@ flowchart TD
 |---|---|---|---|
 | 1. Валидный запрос | history=["PROD_001_SMARTPHONE"] | Корректный ответ со скором 0..1 | PASSED |
 | 2. Разные вкусы | Смартфон vs Консоль | Топ-1 рекомендация отличается | PASSED |
-| 3. Неверный ввод | Пустой `user_id`, `item_id`, пробелы | Ошибка `ValidationError` | PASSED |
-| 4. Fallback | `PROD_UNKNOWN` | Список популярных, `review=False` | PASSED |
+| 3. Неверный ввод | Пустая история, пустой `user_id` | Ошибка `ValidationError` | PASSED |
+| 4. Fallback | history=["UNKNOWN"] | Список популярных, `review=False` | PASSED |
 | 5. Нет артефакта | Путь к несуществующему файлу | Ошибка `ModelUnavailableError` | PASSED |
 | 6. Битый JSON | Файл с невалидным содержимым | Ошибка `ModelUnavailableError` | PASSED |
 
