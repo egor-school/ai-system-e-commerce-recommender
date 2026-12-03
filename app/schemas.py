@@ -3,17 +3,17 @@ from pydantic import BaseModel, Field, field_validator
 
 class PredictionRequest(BaseModel):
     user_id: str = Field(min_length=1, max_length=64)
-    history: List[str] = Field(min_length=1, description="ID прослушанных/лайкнутых треков")
+    history: List[str] = Field(min_length=1, description="ID товаров, которые пользователь просмотрел или купил")
 
     @field_validator("history")
     @classmethod
     def check_history_not_empty(cls, v: List[str]) -> List[str]:
         if not v:
             raise ValueError("history cannot be empty")
-        # Добавляем проверку, что каждый элемент в списке не пустой
-        for track_id in v:
-            if not track_id.strip():
-                raise ValueError("track IDs in history must not be blank")
+        # Проверяем, что каждый ID товара не пустой
+        for item_id in v:
+            if not item_id.strip():
+                raise ValueError("item IDs in history must not be blank")
         return v
 
 class RecommendedItem(BaseModel):
