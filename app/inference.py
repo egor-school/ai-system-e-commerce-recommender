@@ -1,4 +1,4 @@
-"""Инференс: поиск похожих треков по бинарным векторам из истории пользователя."""
+"""Инференс: поиск похожих товаров по бинарным векторам из истории пользователя."""
 from __future__ import annotations
 import json
 from dataclasses import dataclass
@@ -7,7 +7,7 @@ from pathlib import Path
 from app.preprocessing import normalize_id
 from app.schemas import ModelUnavailableError
 
-DEFAULT_MODEL_PATH = Path(__file__).resolve().parent.parent / "models" / "music_model.json"
+DEFAULT_MODEL_PATH = Path(__file__).resolve().parent.parent / "models" / "ecommerce_model.json"
 
 @dataclass
 class RawRecommendation:
@@ -43,21 +43,22 @@ class Recommender:
 
     def _build_user_profile(self, history: list[str]) -> list[int]:
         profile = [0] * len(self._model["keywords"])
-        for track_id in history:
-            key = normalize_id(track_id)
+        for item_id in history:
+            key = normalize_id(item_id)
             if key in self._model["vectors"]:
-                track_vec = self._model["vectors"][key]
-                profile = [p + t for p, t in zip(profile, track_vec)]
+                item_vec = self._model["vectors"][key]
+                profile = [p + t for p, t in zip(profile, item_vec)]
         return [1 if p > 0 else 0 for p in profile]
 
-    def _similarity(self, user_profile: list[int], track_vec: list[int]) -> float:
-        matches = sum(1 for a, b in zip(user_profile, track_vec) if a == 1 and b == 1)
-        total_tags_in_profile = sum(user_profile)
-        return (matches / total_tags_in_profile) if total_tags_in_profile > 0 else 0.0
+    def _similarity(self, user_profile: list[int], item_vec: list[int]) -> float:
+        """Коэффициент Жаккара: пересечение / объединение."""
+        intersection = sum(1 for a, b in zip(user_profile, item_vec) if a == 1 and b == 1)
+        union = sum(1 for a, b in zip(user_profile, item_vec) if a == 1 or b == 1)
+        return (intersection / union) if union > 0 else 0.0
 
     def predict(self, history: list[str], limit: int = 10) -> RawModelOutput:
         user_profile = self._build_user_profile(history)
-        
+
         if sum(user_profile) == 0:
             return RawModelOutput(candidates=[], model_version=self._model["version"])
 
@@ -66,8 +67,8 @@ class Recommender:
 
         for other_id, other_vec in self._model["vectors"].items():
             if other_id in history_keys:
-                continue 
-            
+                continue
+
             score = self._similarity(user_profile, other_vec)
             if score > 0.0:
                 candidates.append(RawRecommendation(item_id=other_id, score=round(score, 4)))
