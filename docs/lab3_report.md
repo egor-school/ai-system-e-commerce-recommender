@@ -67,17 +67,21 @@ python demo.py
 **Схема прохождения тестового сценария:**
 ```mermaid
 flowchart TD
-    T[Тест pytest] -->|Вызов| S[RecommendationService]
-    S -->|predict| R[Модель Recommender]
+    Test[Запуск теста pytest] -->|Вызов метода| Service[RecommendationService]
+    Service -->|Передача истории| Model[Модель Recommender]
     
-    R -->|Успех| C[Кандидаты]
-    R -->|Сбой| E[ModelUnavailableError]
+    Model -->|Успех| Candidates[Кандидаты RawModelOutput]
+    Model -->|Сбой (битый JSON)| Err[Исключение ModelUnavailableError]
     
-    C --> F[Применение правил]
-    F --> P[PredictionResult]
+    Candidates --> Rules[Применение бизнес-правил]
+    Rules --> Result[PredictionResult]
     
-    P -->|Проверка assert| T
-    E -->|Проверка assert| T
+    Result -->|Проверка assert| Success[Тест пройден: PASSED]
+    Err -->|pytest.raises| Success
+    
+    classDef default fill:#e1d5e7,stroke:#9673a6,stroke-width:2px;
+    classDef success fill:#d5e8d4,stroke:#82b366,stroke-width:2px;
+    class Success success;
 
 ```
 
