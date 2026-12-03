@@ -54,7 +54,10 @@ class RecommendationService:
         return PredictionResult(
             request_id=str(uuid.uuid4()),
             user_id=request.user_id,
-            recommendations=[RecommendedItem(item_id=c.item_id, score=c.score) for c in filtered[:10]],
+            recommendations=[
+                RecommendedItem(item_id=c.item_id, score=c.score)
+                for c in sorted(filtered, key=lambda x: (-x.score, x.item_id))[:10]
+            ],
             model_version=model_version,
             manual_review_required=False,
         )
