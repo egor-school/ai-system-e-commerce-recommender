@@ -70,14 +70,14 @@ flowchart TD
     Test[Запуск теста pytest] -->|Вызов метода| Service[RecommendationService]
     Service -->|Передача истории| Model[Модель Recommender]
     
-    Model -->|Успех| Candidates[Кандидаты RawModelOutput]
-    Model -->|Сбой (битый JSON)| Err[Исключение ModelUnavailableError]
+    Model -->|Успех| Candidates[Кандидаты]
+    Model -->|Сбой| Err[Исключение ModelUnavailableError]
     
     Candidates --> Rules[Применение бизнес-правил]
     Rules --> Result[PredictionResult]
     
-    Result -->|Проверка assert| Success[Тест пройден: PASSED]
-    Err -->|pytest.raises| Success
+    Result -->|Проверка assert| Success[Тест пройден]
+    Err -->|Перехват pytest raises| Success
     
     classDef default fill:#e1d5e7,stroke:#9673a6,stroke-width:2px;
     classDef success fill:#d5e8d4,stroke:#82b366,stroke-width:2px;
