@@ -1,48 +1,56 @@
+"""Генерация 100 товаров и обучение Bag-of-Words модели."""
 import json
-import random
 from pathlib import Path
 
-MODEL_VERSION = "music-bow-v1"
-OUTPUT = Path(__file__).resolve().parent.parent / "models" / "music_model.json"
+MODEL_VERSION = "ecommerce-bow-v1"
+OUTPUT = Path(__file__).resolve().parent.parent / "models" / "ecommerce_model.json"
 
 KEYWORDS = [
-    "rock", "pop", "rap", "jazz", "classical", "electronic", 
-    "calm", "energetic", "sad", "happy", "dance", "guitar"
+    "electronics", "phone", "wireless", "gadget",
+    "computer", "work", "audio", "accessory",
+    "protection", "case", "power", "charger",
+    "mouse", "keyboard", "gaming", "entertainment",
+    "home", "speaker", "powerbank", "budget"
 ]
 
+# Каждый товар имеет уникальные теги, но с нужными пересечениями
 TAG_PROFILES = {
-    "rock":      ["rock", "energetic", "guitar"],
-    "pop":       ["pop", "happy", "dance"],
-    "rap":       ["rap", "energetic", "dance"],
-    "jazz":      ["jazz", "calm", "sad"],
-    "classical": ["classical", "calm", "sad"],
-    "electronic":["electronic", "energetic", "dance"],
-    "indie":     ["rock", "pop", "sad", "guitar"],
-    "chill":     ["electronic", "calm", "happy"]
+    "smartphone": ["electronics", "phone", "wireless", "gadget"],
+    "laptop":     ["electronics", "computer", "work", "gadget"],
+    "headphones": ["electronics", "audio", "wireless", "gadget"],
+    "case":       ["accessory", "phone", "protection"],
+    "charger":    ["accessory", "power", "phone"],
+    "mouse":      ["accessory", "computer", "wireless"],
+    "keyboard":   ["accessory", "computer", "work"],
+    "console":    ["electronics", "gaming", "entertainment"],
+    "speaker":    ["electronics", "audio", "entertainment"],
+    "powerbank":  ["accessory", "power", "wireless"]
 }
 
-def generate_dataset(num_tracks: int = 100) -> dict[str, list[str]]:
-    random.seed(42)
+def generate_dataset(num_items: int = 100) -> dict[str, list[str]]:
     dataset = {}
-    genres = list(TAG_PROFILES.keys())
-    
-    for i in range(num_tracks):
-        genre = random.choice(genres)
-        tags = list(TAG_PROFILES[genre])        
-        track_id = f"TRACK_{i+1:03d}_{genre.upper()}"
-        dataset[track_id] = tags
+    categories = list(TAG_PROFILES.keys())
+
+    for i in range(num_items):
+        # Берем категории по кругу (0, 1, 2, ..., 9, 0, 1, ...)
+        category = categories[i % len(categories)]
+        tags = list(TAG_PROFILES[category])
+
+        # Теперь ID всегда предсказуем: PROD_001_SMARTPHONE, PROD_002_LAPTOP и т.д.
+        item_id = f"PROD_{i+1:03d}_{category.upper()}"
+        dataset[item_id] = tags
     return dataset
 
 def main() -> None:
     dataset = generate_dataset(100)
     vectors = {}
 
-    for track_id, tags_list in dataset.items():
+    for item_id, tags_list in dataset.items():
         vector = [1 if kw in tags_list else 0 for kw in KEYWORDS]
-        vectors[track_id] = vector
+        vectors[item_id] = vector
 
-    random.seed(42)
-    popular_ids = random.sample(list(dataset.keys()), 10)
+    # Берем первые 10 товаров как "популярные" для fallback
+    popular_ids = list(dataset.keys())[:10]
 
     payload = {
         "version": MODEL_VERSION,
@@ -53,7 +61,7 @@ def main() -> None:
 
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"Model saved: {OUTPUT} (version {MODEL_VERSION}, {len(vectors)} tracks)")
+    print(f"Model saved: {OUTPUT} (version {MODEL_VERSION}, {len(vectors)} items)")
 
 if __name__ == "__main__":
     main()
