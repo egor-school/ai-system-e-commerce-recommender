@@ -1,0 +1,16 @@
+stages:
+  prepare_data:
+    cmd: python -m src.pipeline
+    deps:
+      - src/pipeline.py
+      - src/contracts.py
+      - data/raw/ecommerce_events.csv
+    params:
+      - split.train_share
+    outs:
+      - data/processed/train.parquet
+      - data/processed/test.parquet
+      - artifacts/preprocessor.joblib
+    metrics:
+      - data/processed/validation_report.json:
+          cache: false

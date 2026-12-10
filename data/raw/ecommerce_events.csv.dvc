@@ -1,0 +1,5 @@
+outs:
+- md5: f5ab586c290d006bb0f2c3f0ab02cebc
+  size: 82037
+  hash: md5
+  path: ecommerce_events.csv

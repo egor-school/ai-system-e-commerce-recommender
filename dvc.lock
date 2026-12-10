@@ -1,0 +1,37 @@
+schema: '2.0'
+stages:
+  prepare_data:
+    cmd: python -m src.pipeline
+    deps:
+    - path: data/raw/ecommerce_events.csv
+      hash: md5
+      md5: f5ab586c290d006bb0f2c3f0ab02cebc
+      size: 82037
+    - path: src/contracts.py
+      hash: md5
+      md5: 740c9327104430ba54234fe1ca70780b
+      size: 690
+    - path: src/pipeline.py
+      hash: md5
+      md5: d2ec8dce11363638cc0ea9dff5a9dfc8
+      size: 2593
+    params:
+      params.yaml:
+        split.train_share: 0.8
+    outs:
+    - path: artifacts/preprocessor.joblib
+      hash: md5
+      md5: 0575ae9f8bceb9ffdfd617c57c3e3fec
+      size: 2934
+    - path: data/processed/test.parquet
+      hash: md5
+      md5: fb53d5a0cdd5929b831e4f4410dc4fd0
+      size: 8549
+    - path: data/processed/train.parquet
+      hash: md5
+      md5: 61494099d170ba3326eeb87dc5606205
+      size: 15112
+    - path: data/processed/validation_report.json
+      hash: md5
+      md5: 02880e067263f9dc4ce03147bbb08d70
+      size: 112
