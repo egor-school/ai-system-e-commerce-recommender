@@ -58,6 +58,12 @@ docker images ecommerce-recommender:v1.0.0
 ```bash
 docker run -d -p 8000:8000 --name ecommerce-api ecommerce-recommender:v1.0.0
 ```
+**Ответ:**
+``` text
+                                                            i Info →   U  In Use
+IMAGE                          ID             DISK USAGE   CONTENT SIZE   EXTRA
+ecommerce-recommender:v1.0.0   8fd8f132d234        217MB         52.3MB
+```
 
 ### 4. Просмотр логов и остановка контейнера
 
@@ -152,4 +158,15 @@ curl -i -X POST http://localhost:8000/predict \
 
 ```bash
 pytest tests/test_container.py
+```
+**Ответ:**
+``` text
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-7.4.4, pluggy-1.4.0
+rootdir: /home/user/ai-system-e-commerce-recommender
+collected 3 items                                                              
+
+tests/test_container.py ...                                              [100%]
+
+============================== 3 passed in 0.08s ===============================
 ```
