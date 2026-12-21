@@ -13,6 +13,10 @@ from .logger import get_json_logger
 
 logger = get_json_logger("ecommerce_api")
 
+# Учебный порог: выбран так, чтобы демонстрировать оба класса решений
+# (buy при probability >= 0.45, иначе not_buy).
+THRESHOLD = 0.45
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -93,7 +97,7 @@ def predict(
             "prediction": {
                 "purchase_probability": None,
                 "decision": "manual_check",
-                "threshold_used": 0.70,
+                "threshold_used": THRESHOLD,
             },
             "metadata": {
                 "model_version": "fallback-v1",
@@ -118,7 +122,7 @@ def predict(
         )
 
     elapsed = (perf_counter() - started) * 1000
-    decision = "buy" if probability >= 0.70 else "not_buy"
+    decision = "buy" if probability >= THRESHOLD else "not_buy"
 
     logger.info(
         "Успешный прогноз",
@@ -139,7 +143,7 @@ def predict(
         "prediction": {
             "purchase_probability": round(probability, 4),
             "decision": decision,
-            "threshold_used": 0.70,
+            "threshold_used": THRESHOLD,
         },
         "metadata": {
             "model_version": model.version,
