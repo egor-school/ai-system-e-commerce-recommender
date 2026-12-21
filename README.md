@@ -1,18 +1,32 @@
-# Лабораторная работа № 7 — REST API (E-Commerce)
+# E-Commerce Inference API (Лабораторная работа № 6)
 
-## Запуск
-```powershell
-python -m venv venv
-venv\Scripts\activate
-pip install -r requirements.txt
+![ML CI/CD Pipeline](https://github.com)
 
-$env:APP_DEMO_TOKEN="my-secret-token"
-uvicorn src.api:app --host 127.0.0.1 --port 8000
-Swagger UI: http://127.0.0.1:8000/docs
-Токен: my-secret-token
+Сервис инференса на базе **FastAPI** для оценки вероятности покупки товара в магазине электроники с автоматизированным CI/CD-пайплайном в **GitHub Actions**, структурированным JSON-логированием, сквозным `trace_id` и механизмом отказоустойчивости (Fallback).
+
+## Запуск и проверка
+
+### 1. Запуск автотестов
+```bash
+pytest tests/ -v
 ```
-## Тесты
-python -m pytest tests/ -v
-## Docker
-docker build -t ecommerce-api:v1 .
-docker run -d -p 8000:8000 --name ecommerce-api -e APP_DEMO_TOKEN=my-secret-token ecommerce-api:v1
+
+### 2. Локальный запуск сервиса
+```bash
+APP_DEMO_TOKEN="demo-token" venv/bin/python -m uvicorn src.api:app --host 0.0.0.0 --port 8000
+```
+Интерактивная документация Swagger UI доступна по адресу: `http://localhost:8000/docs`.
+
+### 3. Пример запроса (`POST /api/v1/predict`)
+```bash
+curl -X POST http://localhost:8000/api/v1/predict \
+  -H "Authorization: Bearer demo-token" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "user_id": "USR_0001",
+    "item_id": "PROD_001_SMARTPHONE",
+    "price": 15000.0,
+    "user_age": 25,
+    "category": "electronics"
+  }'
+```
