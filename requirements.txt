@@ -2,14 +2,11 @@ fastapi
 uvicorn[standard]
 pydantic
 pytest
-<<<<<<< HEAD
 httpx
 pandas
 scikit-learn
 joblib
-=======
 httpx2
 pandas
 scikit-learn
 joblib
->>>>>>> origin/lab7-rest-api
