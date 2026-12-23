@@ -6,6 +6,7 @@ from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from src.contracts import RawEcommerceSchema
+from sklearn.linear_model import LogisticRegression
 
 RAW = Path("data/raw/ecommerce_events.csv")
 OUT = Path("data/processed")
@@ -36,6 +37,15 @@ def main():
     x_train = preprocessor.fit_transform(train_df[num + cat])
     x_test = preprocessor.transform(test_df[num + cat])
 
+    y_train = train_df["is_purchased"]
+    y_test = test_df["is_purchased"]
+
+    # === ОБУЧЕНИЕ МОДЕЛИ ===
+    model = LogisticRegression(random_state=42, class_weight="balanced")
+    model.fit(x_train, y_train)
+    joblib.dump(model, ART / "model.joblib")
+    # ========================
+
     names = preprocessor.get_feature_names_out()
     train_out = pd.DataFrame(x_train, columns=names)
     test_out = pd.DataFrame(x_test, columns=names)
@@ -55,6 +65,7 @@ def main():
         "dropped_rows": len(raw) - len(clean)
     }
     (OUT / "validation_report.json").write_text(json.dumps(report, indent=2))
+
     mlflow.set_tracking_uri("http://127.0.0.1:5000")
     mlflow.set_experiment("lab4-ecommerce-pipeline")
     with mlflow.start_run():
@@ -62,6 +73,7 @@ def main():
         mlflow.log_metrics(report)
         mlflow.log_artifact(str(OUT / "validation_report.json"))
         mlflow.log_artifact(str(ART / "preprocessor.joblib"))
+        mlflow.log_artifact(str(ART / "model.joblib"))  # логируем и модель
 
 if __name__ == "__main__":
     main()
