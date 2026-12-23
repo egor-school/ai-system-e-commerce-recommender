@@ -13,7 +13,6 @@ from .logger import get_json_logger
 
 logger = get_json_logger("ecommerce_api")
 
-=======
 # Учебный порог: выбран так, чтобы демонстрировать оба класса решений
 # (buy при probability >= 0.45, иначе not_buy).
 THRESHOLD = 0.45
