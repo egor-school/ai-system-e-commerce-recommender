@@ -67,6 +67,7 @@ cp .env.example .env
 
 # Локальный запуск через Uvicorn
 APP_DEMO_TOKEN="local-demo-token" uvicorn src.api:app --host 0.0.0.0 --port 8000
+export PYTHONPATH="frontend"
 
 # Проверка работы запущенного сервиса
 curl -X POST http://localhost:8000/api/v1/predict \
@@ -108,6 +109,7 @@ Copy-Item .env.example .env
 # Локальный запуск через Uvicorn
 $env:APP_DEMO_TOKEN="local-demo-token"
 uvicorn src.api:app --host 0.0.0.0 --port 8000
+$env:PYTHONPATH="frontend"
 
 # Проверка работы запущенного сервиса
 $headers = @{ "Authorization" = "Bearer local-demo-token"; "Content-Type" = "application/json" }
